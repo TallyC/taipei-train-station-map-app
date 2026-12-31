@@ -6,7 +6,7 @@ function update(){
 let a=by('from').value,b=by('to').value,n=N[a],m=N[b];if(!n||!m)return;
 const car=Number(by('car').value)||0, vehicle=COACH[a],dir=by('direction')?.value;
 const short=n[4],t=m[4];
-by('routeFromCompact').textContent=short+(vehicle&&car?' · '+car+'車':'');by('routeToCompact').textContent=t;const line=id=>['bl2','bl3'].includes(id)?'blue':['r3','r4'].includes(id)?'red':'other';by('routeFromCompact').dataset.line=line(a);by('routeToCompact').dataset.line=line(b);
+by('routeFromCompact').textContent=short+(vehicle&&car?' · '+car+'車':'')+(platformNo?' · '+platformNo+'月台':'');by('routeToCompact').textContent=t;const line=id=>['bl2','bl3'].includes(id)?'blue':['r3','r4'].includes(id)?'red':'other';by('routeFromCompact').dataset.line=line(a);by('routeToCompact').dataset.line=line(b);
 by('foldVehicleValue').textContent=vehicle?(short+(car?' · '+car+'車':' · 未指定車廂')):'其他地標';
 by('foldFromValue').textContent=short;by('foldToValue').textContent=t;by('foldFloorValue').textContent=by('floorTag').textContent;
 }

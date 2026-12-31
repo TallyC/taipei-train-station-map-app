@@ -93,7 +93,7 @@ function build(){
 }
 function format(v){return v.map(p=>project(p).slice(0,2).map(n=>n.toFixed(1)).join(',')).join(' ')}
 function fit(){const coords=objects.flatMap(o=>o.v).map(raw);let xx=coords.map(x=>x[0]),yy=coords.map(x=>x[1]);const minX=Math.min(...xx),maxX=Math.max(...xx),minY=Math.min(...yy),maxY=Math.max(...yy);centerX=(minX+maxX)/2;centerY=(minY+maxY)/2;scale=Math.min((width-62)/(maxX-minX),(height-72)/(maxY-minY));}
-function routePart(a,b){const u=allW[a],v=allW[b];if(!u||!v)return '';let both=active(N[a][0]==='商場'?(a==='q2'?'B2':'B1'):N[a][0])&&active(N[b][0]==='商場'?(b==='q2'?'B2':'B1'):N[b][0]);if(focus&&!both)return '';const dz=Math.abs(u[2]-v[2]);const pts=[u];if(dz<10&&Math.abs(u[0]-v[0])>10&&Math.abs(u[1]-v[1])>10){const y=(u[1]+v[1])/2;pts.push([u[0],y,u[2]],[v[0],y,v[2]])}pts.push(v);
+function routePart(a,b){const u=allW[a],v=allW[b];if(!u||!v)return '';let both=active(N[a][0]==='商場'?(a==='q2'?'B2':'B1'):N[a][0])&&active(N[b][0]==='商場'?(b==='q2'?'B2':'B1'):N[b][0]);if(focus&&!both)return '';const dz=Math.abs(u[2]-v[2]);const pts=[u];if(N[a][0]==='Y區'&&N[b][0]==='Y區'){pts.push([u[0],-188,u[2]],[v[0],-188,v[2]])}else if(dz<10&&Math.abs(u[0]-v[0])>10&&Math.abs(u[1]-v[1])>10){const y=(u[1]+v[1])/2;pts.push([u[0],y,u[2]],[v[0],y,v[2]])}pts.push(v);
  const path=format(pts),dash=dz>10?'stroke-dasharray="9 6"':'';
  return '<polyline points="'+path+'" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".87" '+dash+'/><polyline points="'+path+'" fill="none" stroke="#007c70" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round" '+dash+' marker-end="url(#direction3)"/>'}
 function labelSVG(l, occupied){const [x,y]=project(l.p);if(x<10||x>width-10||y<10||y>height-10)return '';let style=l.style,important=['floor','start','end','zone'].includes(style),size=style==='floor'?17:style==='zone'?14:style==='area'?14:style==='rail'?11:13,w=Math.max(26,Math.min(162,l.txt.length*(size-1)+17)),h=style==='floor'?26:21;let lx=Math.max(w/2+4,Math.min(width-w/2-4,x)),ly=Math.max(16,Math.min(height-17,y-10));if(style==='floor'){lx=Math.min(width-w/2-3,x+10);ly=y-2}
@@ -112,7 +112,7 @@ function render3D(){if(mode!=='3d')return;const mobile=scene.clientWidth<475;wid
  scene.innerHTML=s;scene.dataset.camera=String(++cameraVersion);scene.dataset.focus=focus?'single':'all';el('focus3').textContent=focus?'顯示全站':'只看此層';el('zoomPct3').textContent=Math.round(zoom*100)+'%';
 }
 const previous=mapDraw;mapDraw=function(){previous();render3D()};
-function toggle(v){mode=v;panel.hidden=v!=='3d';el('mapBox2').hidden=v==='3d';el('zoomMap').hidden=v==='3d';el('mode3').setAttribute('aria-pressed',String(v==='3d'));el('mode2').setAttribute('aria-pressed',String(v==='2d'));if(v==='3d')render3D()}
+function toggle(v){mode=v;panel.hidden=v!=='3d';el('mapBox2').hidden=v==='3d';el('zoomMap').hidden=v==='3d';el('mode3').setAttribute('aria-pressed',String(v==='3d'));el('mode2').setAttribute('aria-pressed',String(v==='2d'));if(v==='3d')render3D();else focusY2D()}
 function camera(d,t=0){az+=d;tilt=Math.max(.25,Math.min(1.17,tilt+t));render3D()}
 el('mode3').onclick=()=>toggle('3d');el('mode2').onclick=()=>toggle('2d');
 el('spinL3').onclick=()=>camera(.39);el('spinR3').onclick=()=>camera(-.39);el('tilt3').onclick=()=>camera(0,tilt>.85?-.45:.45);
@@ -130,5 +130,5 @@ scene.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.7,Math.min(
 document.addEventListener('click',e=>{if(mode!=='3d')return;const b=e.target.closest('#layers [data-floor],#floors [data-floor],#threeMap [data-floor]');if(!b)return;focus=true;zoom=1;offset=[0,0]},true);
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render3D,100)});
 toggle('3d');
-const loadState=el('loadState');if(loadState){loadState.textContent='3D 已載入 · V-1.105';loadState.dataset.ready='true';}
+const loadState=el('loadState');if(loadState){loadState.textContent='3D 已載入 · V-1.106';loadState.dataset.ready='true';}
 })();

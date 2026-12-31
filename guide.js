@@ -43,8 +43,8 @@ link('hsrEastGate','b1east','刷票出高鐵閘門，辨認東側公共通道。
 link('hsr','hs3','循「捷運轉乘」下至B3高鐵閘門，出閘。8–9車及B3有增設電梯工程，依現場指標。','循B3高鐵閘門入站，上B2月台；留意工程。',1);
 link('hsr','lobby','循1F大廳出口；高鐵月台第7車附近電梯可到大廳。','於1F近東三門高鐵服務台，循高鐵入站動線到B2。',3);
 for(const b of ['b1west','b1east']){
- link(b,'b1n','循北側「市民大道、台北地下街／京站」指標。','沿北側公共通道回臺鐵／高鐵出口。');
- link(b,'b1s','循南側「忠孝西路、板南線／地下街」指標。','沿南側公共通道回臺鐵／高鐵出口。');
+ link(b,'b1n','出閘後先找「市民大道／台北地下街（Y）」指標，往市民大道北側公共通道；不要沿「忠孝西路／板南線」走到南側。','沿北側公共通道回臺鐵／高鐵出口。');
+ link(b,'b1s','出閘後先找「忠孝西路／板南線」指標，循南側公共通道；不要誤往市民大道、京站方向。','沿南側公共通道回臺鐵／高鐵出口。');
 }
 link('lobby','north1','從大廳循市民大道方向找到北一門。','由北一門入車站大廳。');
 link('lobby','north3','沿大廳北側尋北三門（市民大道）。','由北三門入車站。');
@@ -59,8 +59,8 @@ link('m1','r','循「中山地下街 R／台北轉運站」標誌。','沿中山
 link('m2','r','循「中山地下街 R區、市民大道」標誌。','循M2／市民大道指標。');
 link('r','r1','循R1、台北轉運站及京站標誌。','從R1循中山地下街回台北車站。');
 link('r1','q1b','循中山地下街連通京站B1「Q小路」。商場開放依現場公告。','由京站B1 Q小路循R區標誌返回R1。');
-link('b1n','y','出閘後沿「市民大道／台北地下街 Y」黃色指標找Y4方向，留在公共通道。','從台北地下街連通道循臺鐵、高鐵及市民大道指標回北車B1。');
-link('y','y4','依市民大道方向的Y4指標進入台北地下街公共長廊；若看到Y3、京站指標，即在東端附近。','由Y4附近循臺鐵、高鐵及市民大道指標返回北車B1。');
+link('b1n','y','辨認黃色「台北地下街 Y」和市民大道指標，沿公共連通道前進直到看到 Y4。','從台北地下街連通道循臺鐵、高鐵及市民大道指標回北車B1。');
+link('y','y4','看見 Y4 指標後即可確認已接到台北地下街東段。進入公共長廊，先核對出口編號。','由Y4附近循臺鐵、高鐵及市民大道指標返回北車B1。');
 
 
 link('y3','q2','循Y3連通指標到京站B2入口（不是北車B2鐵路月台）。','從京站B2循Y3返回台北地下街。');
@@ -141,8 +141,8 @@ function shortest(start,end,mode='auto'){
  }
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function populate(){for(const slot of ['from','to']){$(slot).innerHTML=fl.concat('?').map(f=>'<optgroup label="'+(f==='商場'?'京站連通層':f==='?'?'待確認':f)+'">'+Object.entries(N).filter(([id,n])=>n[0]===f).map(([id,n])=>'<option value="'+id+'">'+esc(n[1])+'</option>').join('')+'</optgroup>').join('')};$('from').value='tra';$('to').value='bl3'}
-let activeFloor='B2',route=null,variants=[],selected=0,step=0;
+function populate(){for(const slot of ['from','to']){$(slot).innerHTML='<option value="">'+(slot==='from'?'請選目前位置':'請選目的地')+'</option>'+fl.concat('?').map(f=>'<optgroup label="'+(f==='商場'?'京站連通層':f==='?'?'待確認':f)+'">'+Object.entries(N).filter(([id,n])=>n[0]===f).map(([id,n])=>'<option value="'+id+'">'+esc(n[1])+'</option>').join('')+'</optgroup>').join('')};$('from').value='';$('to').value=''}
+let activeFloor='B1',route=null,variants=[],selected=0,step=0;
 const COACH={tra:{n:15,title:'台鐵 B2 · 車廂號',info:'依實際列車編組選你所在車廂（最多顯示15車）。',note:'1–7車西側、8–15車東側；官方8車附近電梯到1F、10車附近到B3。'},hsr:{n:12,title:'高鐵 B2 · 車廂號',info:'12節編組 · 選車票所示車廂。',note:'1–6車西側、7–12車東側；官方7車附近電梯到1F及B1，8–9車有增設電梯工程。'},bl3:{n:6,title:'板南線 B3 · 車廂位置',info:'6節車廂 · 以行車方向由車頭至車尾數。',dirs:['往南港展覽館','往頂埔／板橋方向'],note:'6號電梯位於藍線B3月台中央，通B2大廳。各車廂最近樓梯尚未核對。'},r4:{n:6,title:'淡水信義線 B4 · 車廂位置',info:'6節車廂 · 以行車方向由車頭至車尾數。',dirs:['往淡水／北投','往信義區方向'],note:'2號電梯在紅線B4月台中央通B3；1號電梯由2月台南側通B2藍線大廳。各車廂最近樓梯尚未核對。'}};
 let currentCoachType='',coachDirection='';
 function updateCoach(start){
@@ -157,14 +157,14 @@ function updateCoach(start){
  $('coachButtons').innerHTML=Array.from({length:c.n},(_,i)=>'<button type="button" data-car="'+(i+1)+'" aria-pressed="'+(carNo===i+1)+'" class="'+(carNo===i+1?'active ':'')+(i===0?'nose':i===c.n-1?'tail':'')+'">'+(i+1)+'</button>').join('');
  $('coachHint').textContent=(carNo?'已選第 '+carNo+' 車。':'')+(c.dirs&&coachDirection?c.dirs[+coachDirection-1]+'。':'')+c.note
 }
-function findRoutes(){let start=$('from').value,end=$('to').value; updateCoach(start);const seen=new Set();variants=[];const options=B1GATES[start]&&yBound(end)?(carNo?[['auto','B1 出站']]:[['westgate','B1 西側閘門'],['eastgate','B1 東側閘門']]):[['auto','主要動線'],['underground','地下連通'],['b3','B3 轉乘'],['lobby','經1F大廳']];for(const [mode,label] of options){let r=shortest(start,end,mode);if(!r)continue;if(mode==='lobby'&&!r.nodes.some(n=>N[n][0]==='1F'))continue;if(mode==='b3'&&!r.nodes.some(n=>['hs3','tr3','r3'].includes(n)))continue;let key=r.nodes.join('|');if(seen.has(key))continue;seen.add(key);variants.push({...r,label})}
+function findRoutes(){let start=$('from').value,end=$('to').value; updateCoach(start);const seen=new Set();variants=[];if(!N[start]||!N[end]){selected=0;step=0;route=null;if(N[start]&&N[start][0]!=='?')activeFloor=N[start][0];draw();return}const options=B1GATES[start]&&yBound(end)?(carNo?[['auto','B1 出站']]:[['westgate','B1 西側閘門'],['eastgate','B1 東側閘門']]):[['auto','主要動線'],['underground','地下連通'],['b3','B3 轉乘'],['lobby','經1F大廳']];for(const [mode,label] of options){let r=shortest(start,end,mode);if(!r)continue;if(mode==='lobby'&&!r.nodes.some(n=>N[n][0]==='1F'))continue;if(mode==='b3'&&!r.nodes.some(n=>['hs3','tr3','r3'].includes(n)))continue;let key=r.nodes.join('|');if(seen.has(key))continue;seen.add(key);variants.push({...r,label})}
  selected=0;step=0;route=variants[0]||null;activeFloor=N[start][0]==='?'?'B1':N[start][0];draw()}
 function backplate(f){let s='';const rect=(x,y,w,h,fill,stroke='#d5dfd8')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+fill+'" stroke="'+stroke+'"/>';const txt=(x,y,t,size=12,fill='#64766c')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+fill+'" font-size="'+size+'">'+esc(t)+'</text>';
  s+='<defs><pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M14 0H0V14" fill="none" stroke="#e0e3e7" stroke-width=".5" opacity=".75"/></pattern><pattern id="ties" width="9" height="12" patternUnits="userSpaceOnUse"><path d="M4 1V11" stroke="#7e97a3" stroke-width="1.5"/></pattern></defs><rect width="360" height="302" rx="8" fill="#f2f3f5"/><rect width="360" height="302" fill="url(#grid)"/>';s+=txt(20,16,'北 ↑',11,'#435d54');
  if(f==='1F'){s+=rect(35,59,290,190,'#b1bdc6','#98aab7');s+=rect(35,55,290,190,'#d8dde4','#9cabb6');s+=rect(52,74,256,153,'#e5e8ed','#a4b4bd');s+=rect(100,99,130,96,'#fff','#95a8b1');s+=txt(166,125,'中央大廳',15);s+=txt(174,48,'市民大道',12);s+=txt(174,258,'忠孝西路',12);s+=txt(25,151,'西',12);s+=txt(336,151,'東',12)}
  if(f==='B1'){s+=rect(55,60,253,168,'#e4ebef','#a9bac2');s+=rect(78,89,208,105,'#c5d2da','#a4b2bd');s+=rect(92,105,84,73,'#eef2f4','#9aabb5');s+=rect(197,105,75,73,'#eef2f4','#9aabb5');s+=txt(172,99,'臺鐵／高鐵',12);s+=txt(185,11,'市民大道（北側）',10);s+=txt(180,300,'忠孝西路（南側）',10);s+=txt(49,139,'西側',11);s+=txt(317,139,'東側',11)}
  if(f==='B2'){for(const [i,y] of [63,108,151,196].entries()){s+=rect(36,y,286,25,i<2?'#d9e5e9':'#f2e5c8','#a9bac2');s+='<rect x="40" y="'+(y+4)+'" width="278" height="14" rx="2" fill="url(#ties)"/><path d="M40 '+(y+7)+'H318 M40 '+(y+15)+'H318" stroke="#6a7e88" stroke-width="1.5"/>';s+=txt(21,y+16,String(4-i),12,'#315266')}s+=txt(175,46,'臺鐵 · 3 / 4 月台',13,'#284d62');s+=txt(175,145,'高鐵 · 1 / 2 月台',13,'#806129');s+=rect(38,248,284,31,'#dae9f9','#9db8db');s+=txt(78,267,'捷運大廳',11,'#225b93');}
- if(f==='B3'){s+=rect(35,41,210,189,'#d8e4e9','#96aab7');s+=rect(239,26,63,194,'#f3ccd2','#c68f98');s+=rect(50,235,277,51,'#cde1f3','#95b5da');s+='<path d="M55 243H321 M55 279H321" stroke="#356ca7" stroke-width="3" stroke-dasharray="7 3"/>';s+=txt(134,60,'台鐵高鐵轉乘層',14);s+=txt(180,240,'板南線月台（東西向）',11);s+=txt(268,41,'紅線大廳',10);s+=txt(180,300,'4 頂埔　　　3 南港展覽館',11)}
+ if(f==='B3'){s+=rect(35,41,210,189,'#d8e4e9','#96aab7');s+=rect(239,26,63,194,'#f3ccd2','#c68f98');s+=rect(50,235,277,51,'#bdcbd8','#95b5da');s+='<path d="M55 243H321 M55 279H321" stroke="#356ca7" stroke-width="3" stroke-dasharray="7 3"/>';s+=txt(134,60,'台鐵高鐵轉乘層',14);s+=txt(180,240,'板南線月台（東西向）',11);s+=txt(268,41,'紅線大廳',10);s+=txt(180,300,'4 頂埔　　　3 南港展覽館',11)}
  if(f==='B4'){s+=rect(174,36,112,228,'#f4d7da','#c999a1');s+=rect(200,40,60,218,'#fff3f3','#c999a1');s+='<path d="M185 46V252 M276 46V252" stroke="#b34b59" stroke-width="3" stroke-dasharray="7 4"/>';s+=txt(125,100,'2月台',14);s+=txt(125,122,'信義區方向',12);s+=txt(297,100,'1月台',14);s+=txt(297,122,'淡水／北投',12);s+=txt(175,279,'月台方向依列車終點指示',11)}
  if(f==='Y區'){s+=rect(24,92,853,36,'#fce7ad');s+=txt(450,25,'Y 台北地下街｜同一條地下主通道（全長約825公尺，示意非比例）',14);s+=txt(770,48,'東端・台北車站',12);s+=txt(110,48,'西端・北門',12);s+=txt(450,199,'北側單號（上）｜南側雙號（下）｜往西編號增加',12);}
  if(f==='Z區'){s+=rect(23,87,314,30,'#f3d5df');s+=txt(175,43,'站前地下街（右東、左西）',12);s+=txt(175,171,'東為捷運／西為重慶南路',12);}
@@ -196,7 +196,7 @@ function focusY2D(){if(activeFloor!=='Y區'||$('mapBox2').hidden)return;requestA
 function mapDraw(){$('map').setAttribute('viewBox',activeFloor==='Y區'?'0 0 900 220':'0 0 360 302');$('map').dataset.area=activeFloor;$('mapBox2').classList.toggle('y-long',activeFloor==='Y區');let s=backplate(activeFloor);
  for(const e of E){let a=N[e.a],b=N[e.b];if(a[0]===activeFloor&&b[0]===activeFloor&&activeFloor!=='Y區')s+=corridor(e.a,e.b,'#a7b9c2',2,.28)}
  if(route)for(let i=0;i<route.legs.length;i++){let e=route.legs[i],a=N[e.from],b=N[e.to];if(a[0]===activeFloor&&b[0]===activeFloor)s+=corridor(e.from,e.to,'#007b70',6);else if(a[0]===activeFloor||b[0]===activeFloor){const p=a[0]===activeFloor?a:b;s+='<circle cx="'+p[2]+'" cy="'+p[3]+'" r="12" fill="none" stroke="#236d69" stroke-width="2" stroke-dasharray="3 2"/>'}}
- for(const [id,n] of Object.entries(N)){if(n[0]!==activeFloor)continue;const current=id===$('from').value,dest=id===$('to').value,on=route?.nodes.includes(id);let color=id.startsWith('bl')?'#1c63b4':id==='r3'||id==='r4'?'#bb3347':current?'#172f33':dest?'#99503e':on?'#236d69':'#8b9c92';let yy=n[3]<35?n[3]+18:n[3]>265?n[3]-12:n[3]-12;const lbl=esc(n[4]);const w=Math.min(88,Math.max(23,String(n[4]).length*10+10));const x=Math.max(3,Math.min((activeFloor==='Y區'?897:357)-w,n[2]-w/2));let fill=current?'#182e4d':dest?'#99503e':on?'#007b70':id.startsWith('bl')?'#1559a1':id==='r3'||id==='r4'?'#b32b3d':'#f8fbfc';let fg=current||dest||on||id.startsWith('bl')||id==='r3'||id==='r4'?'#fff':'#48586f';s+='<g class="node" data-place="'+id+'" role="button" tabindex="0" aria-label="'+esc(n[1])+'"><rect x="'+x+'" y="'+(yy-10)+'" width="'+w+'" height="18" rx="4" fill="'+fill+'" stroke="'+(on?'#fff':'#b8c7d0')+'"/><text x="'+(x+w/2)+'" y="'+(yy+2)+'" fill="'+fg+'" text-anchor="middle">'+lbl+'</text>'+(current||dest?'<circle cx="'+n[2]+'" cy="'+n[3]+'" r="4.5" fill="'+fill+'"/>':'')+'</g>'}
+ for(const [id,n] of Object.entries(N)){if(n[0]!==activeFloor)continue;const current=id===$('from').value,dest=id===$('to').value,on=route?.nodes.includes(id);let color=id.startsWith('bl')?'#29466b':id==='r3'||id==='r4'?'#bb3347':current?'#172f33':dest?'#99503e':on?'#236d69':'#8b9c92';let yy=n[3]<35?n[3]+18:n[3]>265?n[3]-12:n[3]-12;const lbl=esc(n[4]);const w=Math.min(88,Math.max(23,String(n[4]).length*10+10));const x=Math.max(3,Math.min((activeFloor==='Y區'?897:357)-w,n[2]-w/2));let fill=current?'#142035':dest?'#99503e':on?'#007b70':id.startsWith('bl')?'#29466b':id==='r3'||id==='r4'?'#b32b3d':'#f8fbfc';let fg=current||dest||on||id.startsWith('bl')||id==='r3'||id==='r4'?'#fff':'#48586f';s+='<g class="node" data-place="'+id+'" role="button" tabindex="0" aria-label="'+esc(n[1])+'"><rect x="'+x+'" y="'+(yy-10)+'" width="'+w+'" height="18" rx="4" fill="'+fill+'" stroke="'+(on?'#fff':'#b8c7d0')+'"/><text x="'+(x+w/2)+'" y="'+(yy+2)+'" fill="'+fg+'" text-anchor="middle">'+lbl+'</text>'+(current||dest?'<circle cx="'+n[2]+'" cy="'+n[3]+'" r="4.5" fill="'+fill+'"/>':'')+'</g>'}
 
  $('map').innerHTML=s;focusY2D();$('floorTag').textContent=activeFloor==='商場'?'京站連通層':['Y區','Z區','R區'].includes(activeFloor)?'B1 '+activeFloor:activeFloor;
  $('nearby').innerHTML=Object.entries(N).filter(([id,n])=>n[0]===activeFloor).map(([id,n])=>'<button data-place="'+id+'" class="'+(id===$('from').value?'active':'')+'">'+esc(n[1])+'</button>').join('');
@@ -204,9 +204,9 @@ function mapDraw(){$('map').setAttribute('viewBox',activeFloor==='Y區'?'0 0 900
  $('floors').innerHTML=['商場','Y區','Z區','R區'].map(f=>'<button data-floor="'+f+'" class="'+(f===activeFloor?'on ':'')+(route?.nodes.some(n=>N[n][0]===f)?'used':'')+'" aria-pressed="'+(f===activeFloor)+'">'+(f==='商場'?'京站':f)+'</button>').join('');
 }
 function draw(){mapDraw();let a=$('from').value,b=$('to').value;
- $('routeHead').textContent=N[b][4]+' · 走法';$('routeTag').textContent=route?'已收錄地標':'待核對';$('variants').innerHTML=variants.length>1?variants.map((r,i)=>'<button data-variant="'+i+'" class="'+(i===selected?'on':'')+'">'+esc(r.label)+'</button>').join(''):'';
+ $('routeHead').textContent=N[b]?N[b][4]+' · 走法':'路線指引';$('routeTag').textContent=route?'已收錄地標':!N[a]||!N[b]?'尚未選擇':'待核對';$('variants').innerHTML=variants.length>1?variants.map((r,i)=>'<button data-variant="'+i+'" class="'+(i===selected?'on':'')+'">'+esc(r.label)+'</button>').join(''):'';
  let alertText=b==='asia'||a==='asia'?'亞太會館目前缺少確認地址。先保留目的地，不猜出口；提供店名或地址後可補。':null;
- if(!route){$('summary').textContent='尚無已核對的連接。';$('steps').innerHTML='';}
+ if(!route){$('summary').textContent=!N[a]||!N[b]?'請先選擇目前位置及目的地，再顯示路線。':'尚無已核對的連接。';$('steps').innerHTML='';}
  else if(a===b){$('summary').textContent='你已到達所選地標。';$('steps').innerHTML='';}
  else{$('summary').textContent=N[a][1]+' 至 '+N[b][1]+' · '+route.legs.length+' 個指標段落';$('steps').innerHTML=route.legs.map((e,i)=>'<li><span class="floor">'+esc(N[e.to][0])+'</span><button data-step="'+i+'" '+(i===step?'aria-current="true"':'')+'><strong>'+esc(N[e.to][1])+'</strong><span class="steptext">'+esc((i===0&&(carNo||platformNo)&&['tra','hsr'].includes(a)?(platformNo?'第'+platformNo+'月台 · ':'')+(carNo?'第'+carNo+'車：':'')+'依現場標示。':'')+e.text)+'</span></button></li>').join('');if(route.nodes.some(n=>n==='hs3'))alertText='高鐵 B3 轉乘電梯增設工程至 2027/8/20（8–9車附近與B3候車區）。請以現場指標為準；需電梯時也可經1F大廳。';}
  if(route?.nodes.some(n=>['y18','y22','a1'].includes(n)))alertText=[alertText,'雙星工區：Y18、Y22及A1出口2、4、7管制；地面進出改走Y12、Y26或A1 1、3、5、6。'].filter(Boolean).join(' ');if(carNo&&COACH[a]?.dirs)alertText=[alertText,'捷運第'+carNo+'車'+(coachDirection?'（'+COACH[a].dirs[+coachDirection-1]+'）':'')+'已選；目前依官方月台／電梯連通路線，尚未確認各車廂對應最近扶梯。'].filter(Boolean).join(' ');if(carNo&&['tra','hsr'].includes(a))alertText=[alertText,'車廂只用於B1東西分流（台鐵1–7／8–15、高鐵1–6／7–12）；未實測各款列車最近扶梯。'].filter(Boolean).join(' ');$('alert').hidden=!alertText;$('alert').textContent=alertText||''
@@ -219,4 +219,4 @@ $('map').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 $('swap').onclick=()=>{let a=$('from').value;$('from').value=$('to').value;$('to').value=a;$('car').value=0;findRoutes()};
 $('unknown').onclick=()=>{$('position').textContent='看最近的出口編號（M、R、Y、Z、K）或站內樓層、售票口、月台。點分層圖或展開「這一層我看到的地標」，選最接近且確認的地標。仍不確定請到現場詢問處。';$('position').scrollIntoView({block:'nearest'})};
 
-$('showRoute').onclick=()=>document.getElementById('mapcard').scrollIntoView({block:'start',behavior:'smooth'});
+$('showRoute').onclick=()=>{if(!N[$('from').value]){document.getElementById('foldFrom').open=true;document.getElementById('foldFrom').scrollIntoView({block:'nearest',behavior:'smooth'});return}if(!N[$('to').value]){document.getElementById('foldTo').open=true;document.getElementById('foldTo').scrollIntoView({block:'nearest',behavior:'smooth'});return}document.getElementById('nextGuide').scrollIntoView({block:'start',behavior:'smooth'});};

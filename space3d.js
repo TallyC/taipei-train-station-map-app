@@ -70,14 +70,14 @@ function build(){
     textAt([-146,y+17,z+7],String(4-i),'rail');
    }
    textAt([0,-69,z+10],'台鐵 3・4 月台','area');textAt([0,29,z+10],'高鐵 1・2 月台','area');
-   box(-47,101,z+4,175,39,5,'#bddef1','#91b2cf','#7fa9c9');textAt([42,121,z+10],'板南線大廳','sub');
+   box(-47,101,z+4,175,39,5,'#b5c7d8','#91b2cf','#7fa9c9');textAt([42,121,z+10],'板南線大廳','sub');
    box(-79,-278,z,120,45,9,'#e1d8d5','#b7a5a1','#b9a8a5');textAt([-20,-256,z+8],'京站 B2','area');
   }
   if(f==='B3'){
    box(-129,-87,z+4,196,137,4,'#d7e3e6','#a1b2b9','#9baeb7');textAt([-30,-25,z+10],'台鐵／高鐵轉乘','area');
    box(67,-116,z+4,78,173,4,'#f1ccd0','#ca9ba2','#c18993');textAt([104,-35,z+10],'紅線大廳','area');
-   box(-139,89,z+4,284,37,4,'#add5f0','#8bb1ca','#77a3c7');
-   for(const yy of [97,119])line([[-130,yy,z+7],[136,yy,z+7]],'#2172b1',2);
+   box(-139,89,z+4,284,37,4,'#a5b8cb','#8bb1ca','#77a3c7');
+   for(const yy of [97,119])line([[-130,yy,z+7],[136,yy,z+7]],'#345775',2);
    textAt([0,107,z+9],'板南線 B3 月台','area');
   }
   if(f==='B4'){
@@ -99,12 +99,12 @@ function routePart(a,b){const u=allW[a],v=allW[b];if(!u||!v)return '';let both=a
 function labelSVG(l, occupied){const [x,y]=project(l.p);if(x<10||x>width-10||y<10||y>height-10)return '';let style=l.style,important=['floor','start','end','zone'].includes(style),size=style==='floor'?17:style==='zone'?14:style==='area'?14:style==='rail'?11:13,w=Math.max(26,Math.min(162,l.txt.length*(size-1)+17)),h=style==='floor'?26:21;let lx=Math.max(w/2+4,Math.min(width-w/2-4,x)),ly=Math.max(16,Math.min(height-17,y-10));if(style==='floor'){lx=Math.min(width-w/2-3,x+10);ly=y-2}
  const candidates=[ly,ly-20,ly+20,ly-40,ly+40];
  for(const cy of candidates){let box=[lx-w/2,cy-h/2,lx+w/2,cy+h/2];if(occupied.every(k=>box[2]<k[0]-2||box[0]>k[2]+2||box[3]<k[1]-2||box[1]>k[3]+2)){ly=cy;occupied.push(box);break}if(cy===candidates[candidates.length-1]){if(!important)return '';occupied.push(box)}}
- let fill=style==='zone'?({'Y':'#b58532','Z':'#a76079','R':'#7963a8','K':'#37836f'}[l.txt[0]]||'#527078'):style==='floor'?'#182e4d':style==='start'?'#182e4d':style==='end'?'#99503e':style==='route'?'#d9f1e9':'#fff',stroke=style==='area'?'#bccdd1':'none',fg=important?'#fff':style==='route'?'#0c655d':'#344861';
+ let fill=style==='zone'?({'Y':'#b58532','Z':'#a76079','R':'#7963a8','K':'#37836f'}[l.txt[0]]||'#527078'):style==='floor'?'#142035':style==='start'?'#142035':style==='end'?'#99503e':style==='route'?'#d9f1e9':'#fff',stroke=style==='area'?'#bccdd1':'none',fg=important?'#fff':style==='route'?'#0c655d':'#344861';
  return '<g '+(l.id?'data-place="'+l.id+'" role="button" tabindex="0" aria-label="'+esc(N[l.id][1])+'"':l.floor&&style==='floor'?'data-floor="'+l.floor+'" role="button" tabindex="0" aria-label="'+l.floor+'"':'')+' class="three-label"><rect x="'+(lx-w/2).toFixed(1)+'" y="'+(ly-h/2).toFixed(1)+'" width="'+w+'" height="'+h+'" rx="5" fill="'+fill+'" stroke="'+stroke+'" opacity=".96"/><text x="'+lx.toFixed(1)+'" y="'+(ly+size*.34).toFixed(1)+'" text-anchor="middle" font-size="'+size+'" font-weight="'+(important?750:650)+'" fill="'+fg+'">'+esc(l.txt)+'</text></g>'}
 function render3D(){if(mode!=='3d')return;const mobile=scene.clientWidth<475;width=mobile?500:760;height=mobile?720:740;scene.setAttribute('viewBox','0 0 '+width+' '+height);build();fit();let s='<defs><linearGradient id="fog3" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f6f7f8"/><stop offset="1" stop-color="#e8ebef"/></linearGradient><marker id="direction3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#007c70"/></marker></defs><rect width="' + width + '" height="' + height + '" rx="13" fill="url(#fog3)"/>';
  const depthSorted=objects;for(const o of depthSorted){const p=format(o.v);s+=o.kind==='poly'?'<polygon points="'+p+'" fill="'+o.fill+'" stroke="'+o.stroke+'" stroke-width="'+o.sw+'" opacity="'+o.op+'" stroke-linejoin="round"/>':'<polyline points="'+p+'" fill="none" stroke="'+o.stroke+'" stroke-width="'+o.sw+'" opacity="'+o.op+'" stroke-linecap="round" '+(o.dash?'stroke-dasharray="'+o.dash+'"':'')+'/>'}
  if(showRoute&&route)for(const leg of route.legs)s+=routePart(leg.from,leg.to);
- for(const p of points){const [x,y]=project(p.p);if(x<0||x>width||y<0||y>height)continue;let color=p.selected?(p.id===el('from').value?'#182e4d':'#99503e'):p.on?'#007c70':'#72939d';s+='<g data-place="'+p.id+'" role="button" tabindex="0" aria-label="'+esc(N[p.id][1])+'" class="three-node"><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(p.selected?7:p.on?4.5:3.0)+'" fill="'+color+'" stroke="white" stroke-width="1.5"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="14" fill="transparent"/></g>'}
+ for(const p of points){const [x,y]=project(p.p);if(x<0||x>width||y<0||y>height)continue;let color=p.selected?(p.id===el('from').value?'#142035':'#99503e'):p.on?'#007c70':'#72939d';s+='<g data-place="'+p.id+'" role="button" tabindex="0" aria-label="'+esc(N[p.id][1])+'" class="three-node"><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(p.selected?7:p.on?4.5:3.0)+'" fill="'+color+'" stroke="white" stroke-width="1.5"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="14" fill="transparent"/></g>'}
  let occ=[];if(!focus&&mobile)labels=labels.filter(l=>l.style==='floor'||l.style==='start'||l.style==='end'||l.style==='zone'||l.style==='area'&&!['西閘','東閘','台鐵 3・4 月台','高鐵 1・2 月台','台鐵／高鐵轉乘','紅線大廳','京站 B2','京站 B1'].includes(l.txt));labels.sort((a,b)=>['start','end','floor','zone'].includes(a.style)?-1:['start','end','floor','zone'].includes(b.style)?1:0);for(const l of labels)s+=labelSVG(l,occ);
  // Compass projected against same camera; never detach orientation from map.
  const o=[width-50,height-53],vx=Math.sin(az)*27,vy=-Math.cos(az)*Math.sin(tilt)*27;
@@ -130,5 +130,5 @@ scene.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.7,Math.min(
 document.addEventListener('click',e=>{if(mode!=='3d')return;const b=e.target.closest('#layers [data-floor],#floors [data-floor],#threeMap [data-floor]');if(!b)return;focus=true;zoom=1;offset=[0,0]},true);
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render3D,100)});
 toggle('3d');
-const loadState=el('loadState');if(loadState){loadState.textContent='3D 已載入 · V-1.106';loadState.dataset.ready='true';}
+const loadState=el('loadState');if(loadState){loadState.textContent='3D 已載入 · V-1.107';loadState.dataset.ready='true';}
 })();

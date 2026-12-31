@@ -40,3 +40,6 @@
 ### V-1.108 自動更新與 E3 Logo
 以 version.json 的遞增 build 核對版本。首次開啟、回到前景及每三分鐘線上檢查；索引中 meta app-version 必須對應 version.json，確認後才更新。若選了路線，保留導航並提示新版可用；更新時本機暫存並恢復起訖、車廂及月台，無資料上傳。PWA 站內導航採網路優先策略，僅離線時使用自己的快取。Logo E3 定案。
 每次發布須同步修改 index.html 中 app-version、顯示版本、space3d.js、update.js BUILD/VERSION（含內嵌腳本）與 version.json 的 build/version/release，保留歷史 commit。
+
+### V-1.109 第一人稱自由試走
+拇指搖桿在示意月台與通廊中連續走動、拖曳畫面轉頭；走近已收錄連通點才可選擇樓層或區域。臺鐵／高鐵月台分開為兩條方向示意長廊，東西出口群及轉乘點只依已收錄連通關係，並非實測梯口、牆面或建築。試走不會變更實際導航選擇。維護新增 walkmode.js（首頁內嵌）。

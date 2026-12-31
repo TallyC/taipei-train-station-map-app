@@ -130,5 +130,5 @@ scene.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.7,Math.min(
 document.addEventListener('click',e=>{if(mode!=='3d')return;const b=e.target.closest('#layers [data-floor],#floors [data-floor],#threeMap [data-floor]');if(!b)return;focus=true;zoom=1;offset=[0,0]},true);
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render3D,100)});
 toggle('3d');
-const loadState=el('loadState');if(loadState){loadState.textContent='3D 已載入 · V-1.108';loadState.dataset.ready='true';}
+const loadState=el('loadState');if(loadState){loadState.textContent='3D 已載入 · V-1.109';loadState.dataset.ready='true';}
 })();

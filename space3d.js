@@ -98,7 +98,7 @@ function routePart(a,b){const u=allW[a],v=allW[b];if(!u||!v)return '';let both=a
  return '<polyline points="'+path+'" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".87" '+dash+'/><polyline points="'+path+'" fill="none" stroke="#007c70" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round" '+dash+' marker-end="url(#direction3)"/>'}
 function labelSVG(l, occupied){const [x,y]=project(l.p);if(x<10||x>width-10||y<10||y>height-10)return '';let style=l.style,important=['floor','start','end','zone'].includes(style),size=style==='floor'?17:style==='zone'?14:style==='area'?14:style==='rail'?11:13,w=Math.max(26,Math.min(162,l.txt.length*(size-1)+17)),h=style==='floor'?26:21;let lx=Math.max(w/2+4,Math.min(width-w/2-4,x)),ly=Math.max(16,Math.min(height-17,y-10));if(style==='floor'){lx=Math.min(width-w/2-3,x+10);ly=y-2}
  const candidates=[ly,ly-20,ly+20,ly-40,ly+40];
- for(const cy of candidates){let box=[lx-w/2,cy-h/2,lx+w/2,cy+h/2];if(occupied.every(k=>box[2]<k[0]-2||box[0]>k[2]+2||box[3]<k[1]-2||box[1]>k[3]+2)){ly=cy;occupied.push(box);break}if(cy===candidates.at(-1)){if(!important)return '';occupied.push(box)}}
+ for(const cy of candidates){let box=[lx-w/2,cy-h/2,lx+w/2,cy+h/2];if(occupied.every(k=>box[2]<k[0]-2||box[0]>k[2]+2||box[3]<k[1]-2||box[1]>k[3]+2)){ly=cy;occupied.push(box);break}if(cy===candidates[candidates.length-1]){if(!important)return '';occupied.push(box)}}
  let fill=style==='zone'?({'Y':'#b58532','Z':'#a76079','R':'#7963a8','K':'#37836f'}[l.txt[0]]||'#527078'):style==='floor'?'#183746':style==='start'?'#143b4c':style==='end'?'#9f691e':style==='route'?'#d9f1e9':'#fff',stroke=style==='area'?'#bccdd1':'none',fg=important?'#fff':style==='route'?'#0c655d':'#314d59';
  return '<g '+(l.id?'data-place="'+l.id+'" role="button" tabindex="0" aria-label="'+esc(N[l.id][1])+'"':l.floor&&style==='floor'?'data-floor="'+l.floor+'" role="button" tabindex="0" aria-label="'+l.floor+'"':'')+' class="three-label"><rect x="'+(lx-w/2).toFixed(1)+'" y="'+(ly-h/2).toFixed(1)+'" width="'+w+'" height="'+h+'" rx="5" fill="'+fill+'" stroke="'+stroke+'" opacity=".96"/><text x="'+lx.toFixed(1)+'" y="'+(ly+size*.34).toFixed(1)+'" text-anchor="middle" font-size="'+size+'" font-weight="'+(important?750:650)+'" fill="'+fg+'">'+esc(l.txt)+'</text></g>'}
 function render3D(){if(mode!=='3d')return;const mobile=scene.clientWidth<475;width=mobile?500:760;height=mobile?720:740;scene.setAttribute('viewBox','0 0 '+width+' '+height);build();fit();let s='<defs><linearGradient id="fog3" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f5f9fa"/><stop offset="1" stop-color="#e9f1f2"/></linearGradient><marker id="direction3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#007c70"/></marker></defs><rect width="' + width + '" height="' + height + '" rx="13" fill="url(#fog3)"/>';
@@ -112,12 +112,12 @@ function render3D(){if(mode!=='3d')return;const mobile=scene.clientWidth<475;wid
  scene.innerHTML=s;scene.dataset.camera=String(++cameraVersion);scene.dataset.focus=focus?'single':'all';el('focus3').textContent=focus?'顯示全站':'只看此層';el('zoomPct3').textContent=Math.round(zoom*100)+'%';
 }
 const previous=mapDraw;mapDraw=function(){previous();render3D()};
-function toggle(v){mode=v;panel.hidden=v!=='3d';el('mapBox2').hidden=v==='3d';el('zoomMap').hidden=v==='3d';el('mode3').ariaPressed=String(v==='3d');el('mode2').ariaPressed=String(v==='2d');if(v==='3d')render3D()}
+function toggle(v){mode=v;panel.hidden=v!=='3d';el('mapBox2').hidden=v==='3d';el('zoomMap').hidden=v==='3d';el('mode3').setAttribute('aria-pressed',String(v==='3d'));el('mode2').setAttribute('aria-pressed',String(v==='2d'));if(v==='3d')render3D()}
 function camera(d,t=0){az+=d;tilt=Math.max(.25,Math.min(1.17,tilt+t));render3D()}
 el('mode3').onclick=()=>toggle('3d');el('mode2').onclick=()=>toggle('2d');
 el('spinL3').onclick=()=>camera(.39);el('spinR3').onclick=()=>camera(-.39);el('tilt3').onclick=()=>camera(0,tilt>.85?-.45:.45);
 el('focus3').onclick=()=>{focus=!focus;zoom=1;offset=[0,0];render3D()};
-el('route3').onclick=()=>{showRoute=!showRoute;el('route3').ariaPressed=String(showRoute);el('route3').textContent=showRoute?'隱藏路線':'顯示路線';render3D()};
+el('route3').onclick=()=>{showRoute=!showRoute;el('route3').setAttribute('aria-pressed',String(showRoute));el('route3').textContent=showRoute?'隱藏路線':'顯示路線';render3D()};
 el('plus3').onclick=()=>{zoom=Math.min(2.8,zoom+.25);render3D()};el('minus3').onclick=()=>{zoom=Math.max(.7,zoom-.25);render3D()};
 el('reset3').onclick=()=>{az=-.45;tilt=.52;zoom=1;offset=[0,0];focus=false;render3D()};
 const hands=new Map();let drag=false, pinch=0, last=null, cut=false;
@@ -130,4 +130,5 @@ scene.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.7,Math.min(
 document.addEventListener('click',e=>{if(mode!=='3d')return;const b=e.target.closest('#layers [data-floor],#floors [data-floor],#threeMap [data-floor]');if(!b)return;focus=true;zoom=1;offset=[0,0]},true);
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render3D,100)});
 toggle('3d');
+const loadState=el('loadState');if(loadState){loadState.textContent='3D 已載入 · V-1.103';loadState.dataset.ready='true';}
 })();

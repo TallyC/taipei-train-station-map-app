@@ -59,7 +59,7 @@ function build(){
    box(-242,-154,z,65,54,9,'#c9c2df','#9f94c3','#948bb7');textAt([-209,-128,z+8],'A1 機捷','area');
    box(-104,-273,z,152,49,9,'#e1d8d5','#b7a5a1','#b9a8a5');textAt([-29,-249,z+6],'京站 B1','area');
    // connectors reflect topology, not surveyed geometry.
-   for(const [a,b] of [['b1n','y'],['y','y1'],['y12','a1'],['b1s','z'],['z','z2'],['b1n','a1'],['b1n','r'],['r','r1'],['r1','q1b'],['y5','qy5']]){const u=allW[a],v=allW[b];if(u&&v)line([u,v],'#83a7a4',2,.6)}
+   for(const [a,b] of [['b1n','y'],['y','y1'],['y12','a1'],['b1s','z'],['z','z2'],['b1west','b1nw'],['b1n','b1nw'],['b1nw','a1'],['b1n','r'],['r','r1'],['r1','q1b'],['y5','qy5']]){const u=allW[a],v=allW[b];if(u&&v)line([u,v],'#83a7a4',2,.6)}
    textAt([142,-470,z+6],'雙連方向','sub');textAt([-386,-187,z+8],'北門','sub');
   }
   if(f==='B2'){
@@ -88,7 +88,7 @@ function build(){
  }
  const start=el('from').value,end=el('to').value;
  // Collect visible destination markers. Route points given priority, all other anchor symbols available in 2D/selector.
- const routeNodes=new Set(route?.nodes||[]), keys=['lobby','north1','north3','south1','tra','hsr','bl2','bl3','r3','r4','b1west','b1east','y','z','r','a1','k','q1','q1b','q2','y12','beimen','zhong','shuang'];
+ const routeNodes=new Set(route?.nodes||[]), keys=['lobby','north1','north3','south1','tra','hsr','bl2','bl3','r3','r4','b1west','b1east','b1nw','y','z','r','a1','k','q1','q1b','q2','y12','beimen','zhong','shuang'];
  for(const [id,p] of Object.entries(allW)){if(!p)continue;const f=N[id][0];if(f==='商場'? !active(id==='q2'?'B2':'B1'):!active(f))continue;if(id===start||id===end||routeNodes.has(id)||keys.includes(id)){points.push({id,p,selected:id===start||id===end,on:routeNodes.has(id)});if(id===start||id===end||routeNodes.has(id)&&!keys.includes(id))textAt(p,N[id][4],id===start?'start':id===end?'end':'route',id,f)}}
 }
 function format(v){return v.map(p=>project(p).slice(0,2).map(n=>n.toFixed(1)).join(',')).join(' ')}
@@ -130,5 +130,5 @@ scene.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.7,Math.min(
 document.addEventListener('click',e=>{if(mode!=='3d')return;const b=e.target.closest('#layers [data-floor],#floors [data-floor],#threeMap [data-floor]');if(!b)return;focus=true;zoom=1;offset=[0,0]},true);
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render3D,100)});
 toggle('3d');
-const loadState=el('loadState');if(loadState){loadState.textContent='3D 已載入 · V-1.110';loadState.dataset.ready='true';}
+const loadState=el('loadState');if(loadState){loadState.textContent='3D 已載入 · V-1.111';loadState.dataset.ready='true';}
 })();

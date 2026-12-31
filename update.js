@@ -1,6 +1,6 @@
 /* North Station update manager — only its own scope and local update handoff. */
 (function(){
-const BUILD=110,VERSION='V-1.110',K='taipei-train-station-map-app:update-handoff',ATTEMPT='taipei-train-station-map-app:update-attempt';const by=id=>document.getElementById(id);
+const BUILD=111,VERSION='V-1.111',K='taipei-train-station-map-app:update-handoff',ATTEMPT='taipei-train-station-map-app:update-attempt';const by=id=>document.getElementById(id);
 let pending=null,checking=false,lastCheck=0;const here=new URL('./',document.baseURI);
 function getStored(key){for(const storage of ['sessionStorage','localStorage']){try{const v=window[storage].getItem(key);if(v)return JSON.parse(v)}catch(_){}}return null}
 function save(key,v){let ok=false;for(const name of ['sessionStorage','localStorage']){try{window[name].setItem(key,JSON.stringify(v));ok=true;}catch(_){}}return ok}

@@ -19,7 +19,8 @@ const railIds=['tra','hsr'];
 const railPortals={};
 for(const id of railIds){
  const p=base[id],owner=id==='tra'?'臺鐵':'高鐵';
- const offsets={[id+'WestGate']:-11,[id+'EastGate']:11,[id==='tra'?'tr3':'hs3']:5,lobby:-5};
+ // Relative order of TRA landmarks from photographed coach signs (3/4 -> 8/9 -> 10/11); only illustrative spacing.
+ const offsets=id==='tra'?{traWestGate:-9,lobby:0,traEastGate:2.5,tr3:7}:{hsrWestGate:-11,hsrEastGate:11,hs3:5,lobby:-5};
  railPortals[id]=links[id].map(e=>({...e,origin:id,location:{x:p.x+(offsets[e.id]??0),y:p.y},sign:e.id.endsWith('WestGate')?'← '+owner+'西閘':e.id.endsWith('EastGate')?owner+'東閘 →':e.id==='lobby'?'1F 大廳':'B3 捷運轉乘'}));
 }
 const portalsFor=id=>railPortals[id]||links[id].filter(e=>area(e.id)!==area(id)).map(e=>({...e,origin:id,location:base[id]}));

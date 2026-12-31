@@ -34,17 +34,17 @@ function build(){
  const base=[-159,-115,318,230];
  const core=coreFloors.filter(active).reverse();
  for (const f of core){const z=levels[f], c=colors[f];
-  box(base[0],base[1],z,base[2],base[3],10,'#f6f9f9','#b6c3c9','#8299a4',1);
+  box(base[0],base[1],z,base[2],base[3],10,'#f5f6f7','#b8bdc5','#929eac',1);
   textAt([165,98,z+5],f,'floor','',f);
   if(f==='1F'){
    // Roofless central station mass to show entrance court rather than hide interior.
-   box(-121,-84,z+15,242,168,15,'#d9c7ac','#b9a28a','#9b8875');
-   box(-78,-54,z+17,156,108,2,'#f7f1e7','#ddcbb3','#b2a28b');
+   box(-121,-84,z+15,242,168,15,'#dddce1','#b1a7a7','#a99ba0');
+   box(-78,-54,z+17,156,108,2,'#f7f6f5','#d6c9c9','#b6a4a2');
    // Architectural wings and north/south porticoes.
-   for(const [x,y,w,h] of [[-117,-79,37,157],[80,-79,37,157],[-79,-80,157,26],[-79,54,157,26]])box(x,y,z+23,w,h,9,'#e7d9c4','#b7a28a','#a58c74');
+   for(const [x,y,w,h] of [[-117,-79,37,157],[80,-79,37,157],[-79,-80,157,26],[-79,54,157,26]])box(x,y,z+23,w,h,9,'#d8c9c7','#ae9fa0','#a79391');
    textAt([0,0,z+26],'中央大廳','area');
    textAt([0,-130,z+3],'市民大道・北','sub');textAt([0,138,z+3],'忠孝西路・南','sub');
-   box(-79,-291,z+16,120,85,15,'#c5bba2','#a7997f','#aa9a81');textAt([-19,-248,z+19],'京站','area');
+   box(-79,-291,z+16,120,85,15,'#c5b9bb','#ac9c9d','#b2a3a4');textAt([-19,-248,z+19],'京站','area');
    for(const [id,n] of Object.entries(N))if(n[0]==='1F'&&id!=='lobby'&&id!=='q1')surface(allW[id][0]-6,allW[id][1]-5,z+3,12,10,'#8b755b','#fff');
   }
   if(f==='B1'){
@@ -57,7 +57,7 @@ function build(){
    box(-267,166,z,187,25,9,'#e3bbc5','#b28594','#b68b98');textAt([-185,177,z+7],'Z 站前地下街','zone');
    box(118,-489,z,49,355,9,'#ddd4ef','#ac9bc9','#aa9bc8');textAt([143,-327,z+9],'R 中山地下街','zone');
    box(-242,-154,z,65,54,9,'#c9c2df','#9f94c3','#948bb7');textAt([-209,-128,z+8],'A1 機捷','area');
-   box(-104,-273,z,152,49,9,'#e3d4b8','#c3b18d','#b4a485');textAt([-29,-249,z+6],'京站 B1','area');
+   box(-104,-273,z,152,49,9,'#e1d8d5','#b7a5a1','#b9a8a5');textAt([-29,-249,z+6],'京站 B1','area');
    // connectors reflect topology, not surveyed geometry.
    for(const [a,b] of [['b1n','y'],['y','y1'],['y12','a1'],['b1s','z'],['z','z2'],['b1n','a1'],['b1n','r'],['r','r1'],['r1','q1b'],['y5','qy5']]){const u=allW[a],v=allW[b];if(u&&v)line([u,v],'#83a7a4',2,.6)}
    textAt([142,-470,z+6],'雙連方向','sub');textAt([-386,-187,z+8],'北門','sub');
@@ -71,7 +71,7 @@ function build(){
    }
    textAt([0,-69,z+10],'台鐵 3・4 月台','area');textAt([0,29,z+10],'高鐵 1・2 月台','area');
    box(-47,101,z+4,175,39,5,'#bddef1','#91b2cf','#7fa9c9');textAt([42,121,z+10],'板南線大廳','sub');
-   box(-79,-278,z,120,45,9,'#e3d4b8','#c3b18d','#b4a485');textAt([-20,-256,z+8],'京站 B2','area');
+   box(-79,-278,z,120,45,9,'#e1d8d5','#b7a5a1','#b9a8a5');textAt([-20,-256,z+8],'京站 B2','area');
   }
   if(f==='B3'){
    box(-129,-87,z+4,196,137,4,'#d7e3e6','#a1b2b9','#9baeb7');textAt([-30,-25,z+10],'台鐵／高鐵轉乘','area');
@@ -99,16 +99,16 @@ function routePart(a,b){const u=allW[a],v=allW[b];if(!u||!v)return '';let both=a
 function labelSVG(l, occupied){const [x,y]=project(l.p);if(x<10||x>width-10||y<10||y>height-10)return '';let style=l.style,important=['floor','start','end','zone'].includes(style),size=style==='floor'?17:style==='zone'?14:style==='area'?14:style==='rail'?11:13,w=Math.max(26,Math.min(162,l.txt.length*(size-1)+17)),h=style==='floor'?26:21;let lx=Math.max(w/2+4,Math.min(width-w/2-4,x)),ly=Math.max(16,Math.min(height-17,y-10));if(style==='floor'){lx=Math.min(width-w/2-3,x+10);ly=y-2}
  const candidates=[ly,ly-20,ly+20,ly-40,ly+40];
  for(const cy of candidates){let box=[lx-w/2,cy-h/2,lx+w/2,cy+h/2];if(occupied.every(k=>box[2]<k[0]-2||box[0]>k[2]+2||box[3]<k[1]-2||box[1]>k[3]+2)){ly=cy;occupied.push(box);break}if(cy===candidates[candidates.length-1]){if(!important)return '';occupied.push(box)}}
- let fill=style==='zone'?({'Y':'#b58532','Z':'#a76079','R':'#7963a8','K':'#37836f'}[l.txt[0]]||'#527078'):style==='floor'?'#183746':style==='start'?'#143b4c':style==='end'?'#9f691e':style==='route'?'#d9f1e9':'#fff',stroke=style==='area'?'#bccdd1':'none',fg=important?'#fff':style==='route'?'#0c655d':'#314d59';
+ let fill=style==='zone'?({'Y':'#b58532','Z':'#a76079','R':'#7963a8','K':'#37836f'}[l.txt[0]]||'#527078'):style==='floor'?'#182e4d':style==='start'?'#182e4d':style==='end'?'#99503e':style==='route'?'#d9f1e9':'#fff',stroke=style==='area'?'#bccdd1':'none',fg=important?'#fff':style==='route'?'#0c655d':'#344861';
  return '<g '+(l.id?'data-place="'+l.id+'" role="button" tabindex="0" aria-label="'+esc(N[l.id][1])+'"':l.floor&&style==='floor'?'data-floor="'+l.floor+'" role="button" tabindex="0" aria-label="'+l.floor+'"':'')+' class="three-label"><rect x="'+(lx-w/2).toFixed(1)+'" y="'+(ly-h/2).toFixed(1)+'" width="'+w+'" height="'+h+'" rx="5" fill="'+fill+'" stroke="'+stroke+'" opacity=".96"/><text x="'+lx.toFixed(1)+'" y="'+(ly+size*.34).toFixed(1)+'" text-anchor="middle" font-size="'+size+'" font-weight="'+(important?750:650)+'" fill="'+fg+'">'+esc(l.txt)+'</text></g>'}
-function render3D(){if(mode!=='3d')return;const mobile=scene.clientWidth<475;width=mobile?500:760;height=mobile?720:740;scene.setAttribute('viewBox','0 0 '+width+' '+height);build();fit();let s='<defs><linearGradient id="fog3" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f5f9fa"/><stop offset="1" stop-color="#e9f1f2"/></linearGradient><marker id="direction3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#007c70"/></marker></defs><rect width="' + width + '" height="' + height + '" rx="13" fill="url(#fog3)"/>';
+function render3D(){if(mode!=='3d')return;const mobile=scene.clientWidth<475;width=mobile?500:760;height=mobile?720:740;scene.setAttribute('viewBox','0 0 '+width+' '+height);build();fit();let s='<defs><linearGradient id="fog3" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f6f7f8"/><stop offset="1" stop-color="#e8ebef"/></linearGradient><marker id="direction3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#007c70"/></marker></defs><rect width="' + width + '" height="' + height + '" rx="13" fill="url(#fog3)"/>';
  const depthSorted=objects;for(const o of depthSorted){const p=format(o.v);s+=o.kind==='poly'?'<polygon points="'+p+'" fill="'+o.fill+'" stroke="'+o.stroke+'" stroke-width="'+o.sw+'" opacity="'+o.op+'" stroke-linejoin="round"/>':'<polyline points="'+p+'" fill="none" stroke="'+o.stroke+'" stroke-width="'+o.sw+'" opacity="'+o.op+'" stroke-linecap="round" '+(o.dash?'stroke-dasharray="'+o.dash+'"':'')+'/>'}
  if(showRoute&&route)for(const leg of route.legs)s+=routePart(leg.from,leg.to);
- for(const p of points){const [x,y]=project(p.p);if(x<0||x>width||y<0||y>height)continue;let color=p.selected?(p.id===el('from').value?'#143b4c':'#9f691e'):p.on?'#007c70':'#72939d';s+='<g data-place="'+p.id+'" role="button" tabindex="0" aria-label="'+esc(N[p.id][1])+'" class="three-node"><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(p.selected?7:p.on?4.5:3.0)+'" fill="'+color+'" stroke="white" stroke-width="1.5"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="14" fill="transparent"/></g>'}
+ for(const p of points){const [x,y]=project(p.p);if(x<0||x>width||y<0||y>height)continue;let color=p.selected?(p.id===el('from').value?'#182e4d':'#99503e'):p.on?'#007c70':'#72939d';s+='<g data-place="'+p.id+'" role="button" tabindex="0" aria-label="'+esc(N[p.id][1])+'" class="three-node"><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(p.selected?7:p.on?4.5:3.0)+'" fill="'+color+'" stroke="white" stroke-width="1.5"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="14" fill="transparent"/></g>'}
  let occ=[];if(!focus&&mobile)labels=labels.filter(l=>l.style==='floor'||l.style==='start'||l.style==='end'||l.style==='zone'||l.style==='area'&&!['西閘','東閘','台鐵 3・4 月台','高鐵 1・2 月台','台鐵／高鐵轉乘','紅線大廳','京站 B2','京站 B1'].includes(l.txt));labels.sort((a,b)=>['start','end','floor','zone'].includes(a.style)?-1:['start','end','floor','zone'].includes(b.style)?1:0);for(const l of labels)s+=labelSVG(l,occ);
  // Compass projected against same camera; never detach orientation from map.
  const o=[width-50,height-53],vx=Math.sin(az)*27,vy=-Math.cos(az)*Math.sin(tilt)*27;
- s+='<g aria-hidden="true"><circle cx="'+o[0]+'" cy="'+o[1]+'" r="37" fill="#fff" opacity=".9" stroke="#c2d3d7"/><path d="M'+o[0]+' '+o[1]+'L'+(o[0]+vx)+' '+(o[1]+vy)+'" stroke="#1e5360" stroke-width="3"/><text x="'+(o[0]+vx*1.32)+'" y="'+(o[1]+vy*1.32)+'" font-size="14" text-anchor="middle" fill="#264e5a" font-weight="700">北</text></g>';
+ s+='<g aria-hidden="true"><circle cx="'+o[0]+'" cy="'+o[1]+'" r="37" fill="#fff" opacity=".9" stroke="#c2d3d7"/><path d="M'+o[0]+' '+o[1]+'L'+(o[0]+vx)+' '+(o[1]+vy)+'" stroke="#253e5f" stroke-width="3"/><text x="'+(o[0]+vx*1.32)+'" y="'+(o[1]+vy*1.32)+'" font-size="14" text-anchor="middle" fill="#203b5b" font-weight="700">北</text></g>';
  scene.innerHTML=s;scene.dataset.camera=String(++cameraVersion);scene.dataset.focus=focus?'single':'all';el('focus3').textContent=focus?'顯示全站':'只看此層';el('zoomPct3').textContent=Math.round(zoom*100)+'%';
 }
 const previous=mapDraw;mapDraw=function(){previous();render3D()};
@@ -130,5 +130,5 @@ scene.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.7,Math.min(
 document.addEventListener('click',e=>{if(mode!=='3d')return;const b=e.target.closest('#layers [data-floor],#floors [data-floor],#threeMap [data-floor]');if(!b)return;focus=true;zoom=1;offset=[0,0]},true);
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render3D,100)});
 toggle('3d');
-const loadState=el('loadState');if(loadState){loadState.textContent='3D 已載入 · V-1.104';loadState.dataset.ready='true';}
+const loadState=el('loadState');if(loadState){loadState.textContent='3D 已載入 · V-1.105';loadState.dataset.ready='true';}
 })();
